@@ -5,6 +5,34 @@ All notable changes to `rust-recursive-deps-updater` (`rrdu`) will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [v0.1.3] - 2026-12-24
+
+### Fixed
+- **Configuration Documentation & Schema (`[rrdu].exclude`):** Corrected `[rrdu].exclude` documentation, examples, JSON Schema (`schemas/rrdu.schema.json`), and Rustdoc (`src/config/rrdu_toml.rs`, `src/workspace/project.rs`) to accurately state that `[rrdu].exclude` excludes entire `[workspaces]` projects by key within the active configuration file without affecting `[configs]` sub-configs (directory ignoring during recursive discovery is controlled via `.gitignore` and `.rrduignore`). Also removed a stray control character from `schemas/rrdu.schema.json`.
+
+### Changed
+- **Dependency Upgrades:** Upgraded `thiserror` (`2.0.23` -> `2.0.24`).
+
+## [v0.1.2] - 2026-12-23
+
+### Added
+- **Self-Updater Cache Invalidation:** Added `CacheRegistry::invalidate_cache` and version-jump tracking (`SelfUpdateEngine.version_cache`) to invalidate the local `crates.io` API cache (`CacheType::CratesIOApi`) automatically when upgrading from `< 0.1.2` to `>= 0.1.2`.
+- **Negative & API Compatibility Test Suite:** Expanded `#[tokio::test]` unit and E2E test coverage across `crates_io_response_structs`, `client`, `cache_registry`, `self_updater::engine`, `terminal`, and `tests/e2e_self_updater.rs` for `null`/omitted fields, malformed JSON, URI injection rejection, TTL clock-skew/corruption handling, and SemVer edge cases.
+
+### Changed
+- **Minimum Supported Rust Version (MSRV):** Updated `rust-version` in `Cargo.toml` to `1.100.1` (Rust Edition 2024) and resolved new Rust `1.100.1` Clippy diagnostics (`src/interactivity/terminal.rs`).
+- **crates.io API Compatibility (`2027-02-01`):** Migrated `CratesIOResponse` and `Crate` fields (`versions`, `keywords`, `categories`) to `#[serde(default)] Option<Vec<...>>`, unified all crates.io API requests onto `CRATE_IO_API_QUERY` (`?include=keywords,categories,default_version,downloads`), updated interactive metadata rendering in `src/interactivity/terminal.rs`, and refreshed all 14 offline `tests/fixtures/*_api.json` fixtures (more details see: [crates.io API Changes for Crate Versions](https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/) and [crates.io#15347](https://github.com/rust-lang/crates.io/issues/15347)).
+- **Documentation Realignment:** Audited and aligned all root Markdown files (`AGENTS.md`, `SECURITY.md`, `ACCESSIBILITY.md`, `README.md`, `CONTRIBUTING.md`, `MIGRATION.md`, `ROADMAP.md`), mdBook chapters (`docs/src/`), and `--init` CLI help text (`src/args.rs`) with the verified `v0.1.2` codebase, removing outdated claims and documenting official Cargo Caret SemVer (`0.0.x` included), test coverage (92 unit / 8 E2E), all 6 Criterion benchmark groups, and current dependencies/licenses.
+- **Dependency Upgrades:**
+  - Upgrading `ureq` `3.5.2` to `3.6.0` (more details see: [ureq 3.6.0 Changelog](https://github.com/algesten/ureq/blob/main/CHANGELOG.md#360)).
+  - Upgrading `tokio` `1.54.1` to `1.55.0` (more details see: [Tokio Changelog](https://raw.githubusercontent.com/tokio-rs/tokio/refs/heads/master/tokio/CHANGELOG.md)).
+  - Upgrading `self_update` `1.3.3` to `1.4.0` (more details see: [self_update Changelog](https://raw.githubusercontent.com/jaemk/self_update/refs/heads/master/CHANGELOG.md)).
+  - Upgrading `clap` (`4.6.7` -> `4.6.10`), `dialoguer` (`0.12.0` -> `0.12.1`), `noyalib` (`0.0.60` -> `0.0.65`), `serde` (`1.0.229` -> `1.0.230`), `serde_json` (`1.0.154` -> `1.0.157`), `sysinfo` (`0.40.3` -> `0.40.5`), `thiserror` (`2.0.21` -> `2.0.23`), and `toml_edit` (`0.25.19` -> `0.25.22`).
+
+### Security
+- **Self-Update Download Cap:** Enforced a 20 MiB `max_download_size(20_971_520)` cap in `SelfUpdateEngine::get_update_builder` using `self_update` `1.4.0` alongside `zipsign-api` `0.3.0`.
+- **Remediated Transitive Advisories:** Added `url` `2.5.9` (`RUSTSEC-2026-0592`) and `cookie` `0.18.4` (`RUSTSEC-2026-0594`) security overrides in `Cargo.toml` and `rrdu.toml`, updated `rustls` (`0.23.49`), `rustls-webpki` (`0.103.17`), `rustix` (`1.1.7`), and refreshed yanked `pin-project-lite` in `Cargo.lock` (`cargo audit`: 0 vulnerabilities, 0 warnings).
+
 ## [v0.1.1] - 2026-11-12
 
 ### Added

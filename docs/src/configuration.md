@@ -51,11 +51,8 @@ rust-recursive-deps-updater = { label = "rrdu", path = "./", exclude = { project
 # 'rrdu' workspace configuration
 [rrdu]
 max-lines = 10
-version = "0.1.0"
-exclude = [
-  "target",
-  "vendor"
-]
+version = "0.1.3"
+# exclude = ["excluded-crate"]
 ```
 
 ---
@@ -63,7 +60,7 @@ exclude = [
 ## Field Reference
 
 ### `[workspaces]`
-- `<project-key>.path`: Relative path to the project directory containing `Cargo.toml` or directly to `Cargo.toml`. Paths must stay within `./` or subdirectories; directory traversal (`../`) and absolute root paths (`/`) are strictly rejected.
+- `<project-key>.path`: Relative path to the project directory containing `Cargo.toml` or directly to `Cargo.toml`. Paths must stay within `./` or subdirectories; directory traversal (`../`), absolute root paths (`/`), and Windows drive prefixes are strictly rejected (`ConfigError::InsecurePath`).
 - `<project-key>.label`: Optional human-readable display label. Defaults to the table key if omitted.
 - `<project-key>.exclude.project`: List of crate names excluded across all sections of this project.
 - `<project-key>.exclude.section`: Section-scoped exclusions. Maps section names (e.g., `dev-dependencies`, `dependencies.clap`) to lists of crate names, or empty list `[]` to exclude the entire section.
@@ -72,9 +69,9 @@ exclude = [
 - `<label> = "<path>"`: Sub-project directory or path providing its own `rrdu.toml` (or legacy `.rrduconfig`). When configured, `rrdu` loads the sub-configuration independently.
 
 ### `[rrdu]`
-- `max-lines`: Number of dependency rows per page during interactive CLI navigation *(default: 10)*.
-- `version`: Version of the schema with which the configuration file was created or migrated.
-- `exclude`: Directory names ignored during recursive filesystem traversal.
+- `max-lines`: Number of rows per page during interactive CLI navigation *(default: 10)*.
+- `version`: Version of `rrdu` with which the configuration file was created or migrated.
+- `exclude`: List of `[workspaces]` project keys excluded completely from scanning and updates within this configuration file. Does not affect sub-configurations delegated via `[configs]` (each sub-config defines its own `[rrdu].exclude`). Directory filtering during recursive discovery is controlled separately via `.gitignore` and `.rrduignore`.
 
 ---
 
